@@ -80,6 +80,11 @@ if [[ -L "$systemd_config" ]] &&
 elif [[ -e "$systemd_config" && ! -d "$systemd_config" ]]; then
     backup_path "$systemd_config"
 fi
+legacy_timer_link="$REPO_DIR/.config/systemd/user/timers.target.wants/pulse-update.timer"
+if [[ -L "$legacy_timer_link" ]] && [[ "$(readlink "$legacy_timer_link")" == "../pulse-update.timer" ]]; then
+    rm -- "$legacy_timer_link"
+    rmdir "$REPO_DIR/.config/systemd/user/timers.target.wants" 2>/dev/null || true
+fi
 mkdir -p "$systemd_config/user"
 for source in "$REPO_DIR/.config/systemd/user"/*; do
     [[ -f "$source" ]] || continue
