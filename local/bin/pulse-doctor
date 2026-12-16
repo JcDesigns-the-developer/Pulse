@@ -4,6 +4,7 @@ set -u
 ok=0
 warn=0
 fail=0
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 pass() { printf '  [OK]   %s\n' "$1"; ok=$((ok + 1)); }
 warn() { printf '  [WARN] %s\n' "$1"; warn=$((warn + 1)); }
@@ -26,28 +27,28 @@ for cmd in bash hyprland hyprctl start-hyprland waybar rofi kitty mako nmcli wl-
 done
 
 for file in \
-  "$HOME/.config/hypr/hyprland.lua" \
-  "$HOME/.config/hypr/variables.lua" \
-  "$HOME/.config/hypr/environment.lua" \
-  "$HOME/.config/hypr/general.lua" \
-  "$HOME/.config/hypr/monitors.lua" \
-  "$HOME/.config/hypr/input.lua" \
-  "$HOME/.config/hypr/layout.lua" \
-  "$HOME/.config/hypr/decoration.lua" \
-  "$HOME/.config/hypr/animations.lua" \
-  "$HOME/.config/hypr/rules.lua" \
-  "$HOME/.config/hypr/workspaces.lua" \
-  "$HOME/.config/hypr/keybinds.lua" \
-  "$HOME/.config/hypr/startup.lua" \
-  "$HOME/.config/hypr/hypridle.conf" \
-  "$HOME/.config/hypr/hyprlock.conf" \
-  "$HOME/.config/waybar/config.jsonc" \
-  "$HOME/.config/waybar/style.css" \
-  "$HOME/.config/rofi/config.rasi" \
-  "$HOME/.config/kitty/kitty.conf" \
-  "$HOME/.config/hypr/wallpapers/pulse-ghost.svg" \\
+  "$CONFIG_DIR/hypr/hyprland.lua" \
+  "$CONFIG_DIR/hypr/variables.lua" \
+  "$CONFIG_DIR/hypr/environment.lua" \
+  "$CONFIG_DIR/hypr/general.lua" \
+  "$CONFIG_DIR/hypr/monitors.lua" \
+  "$CONFIG_DIR/hypr/input.lua" \
+  "$CONFIG_DIR/hypr/layout.lua" \
+  "$CONFIG_DIR/hypr/decoration.lua" \
+  "$CONFIG_DIR/hypr/animations.lua" \
+  "$CONFIG_DIR/hypr/rules.lua" \
+  "$CONFIG_DIR/hypr/workspaces.lua" \
+  "$CONFIG_DIR/hypr/keybinds.lua" \
+  "$CONFIG_DIR/hypr/startup.lua" \
+  "$CONFIG_DIR/hypr/hypridle.conf" \
+  "$CONFIG_DIR/hypr/hyprlock.conf" \
+  "$CONFIG_DIR/waybar/config.jsonc" \
+  "$CONFIG_DIR/waybar/style.css" \
+  "$CONFIG_DIR/rofi/config.rasi" \
+  "$CONFIG_DIR/kitty/kitty.conf" \
+  "$CONFIG_DIR/hypr/wallpapers/pulse-ghost.svg" \\
   "$HOME/.local/bin/pulse-screenshot" \\
-  "$HOME/.config/hypr/scripts/pulse-screenshot"; do
+  "$CONFIG_DIR/hypr/scripts/pulse-screenshot"; do
   if [[ -f "$file" ]]; then
     pass "${file#$HOME/} exists"
   else
@@ -67,13 +68,13 @@ else
   warn "WAYLAND_DISPLAY is not set; doctor may be running outside the desktop session"
 fi
 
-if [[ -f "$HOME/.config/hypr/hypr-user.lua" ]]; then
+if [[ -f "$CONFIG_DIR/hypr/hypr-user.lua" ]]; then
   pass "machine-local hypr-user.lua is present"
 else
   warn "no hypr-user.lua override; Pulse defaults will be used"
 fi
 
-if [[ -f "$HOME/.config/systemd/user/pulse-update.timer" ]]; then
+if [[ -f "$CONFIG_DIR/systemd/user/pulse-update.timer" ]]; then
   pass "Pulse update timer file exists"
 else
   warn "Pulse update timer file is missing"
