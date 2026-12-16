@@ -100,8 +100,30 @@ repair_links() {
   local config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
   for source in "$REPO_DIR/.config"/*; do
     [[ -e "$source" ]] || continue
+    [[ "$(basename "$source")" == "systemd" ]] && continue
     link_one "$source" "$config_dir/$(basename "$source")"
   done
+
+  # systemctl creates enablement links in this directory. Keep it real so
+  # timer state never becomes an untracked change inside the dotfiles repo.
+  local systemd_config="$config_dir/systemd"
+  if [[ -L "$systemd_config" ]] &&
+     [[ "$(readlink -f "$systemd_config" 2>/dev/null || true)" == "$REPO_DIR/.config/systemd" ]]; then
+    mkdir -p "$(dirname "$backup_dir/$systemd_config")"
+    mv "$systemd_config" "$backup_dir/$systemd_config"
+  elif [[ -e "$systemd_config" && ! -d "$systemd_config" ]]; then
+    mkdir -p "$(dirname "$backup_dir/$systemd_config")"
+    mv "$systemd_config" "$backup_dir/$systemd_config"
+  fi
+  mkdir -p "$systemd_config/user"
+  for source in "$REPO_DIR/.config/systemd/user"/*; do
+    [[ -f "$source" ]] || continue
+    link_one "$source" "$systemd_config/user/$(basename "$source")"
+  done
+
+  local timer_dir="$systemd_config/user/timers.target.wants"
+  mkdir -p "$timer_dir"
+  ln -sfn ../pulse-update.timer "$timer_dir/pulse-update.timer"
 
   mkdir -p "$HOME/.local/bin"
   for source in "$REPO_DIR/local/bin"/*; do
