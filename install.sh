@@ -67,7 +67,23 @@ link_path() {
 # The repository remains the source of truth for all dotfiles and commands.
 for source in "$REPO_DIR/.config"/*; do
     [[ -e "$source" ]] || continue
+    [[ "$(basename "$source")" == "systemd" ]] && continue
     link_path "$source" "$CONFIG_DIR/$(basename "$source")"
+done
+
+# Keep the systemd config directory real: systemctl writes timer enablement
+# symlinks inside it, and those must never dirty the dotfiles checkout.
+systemd_config="$CONFIG_DIR/systemd"
+if [[ -L "$systemd_config" ]] &&
+   [[ "$(readlink -f -- "$systemd_config" 2>/dev/null || true)" == "$REPO_DIR/.config/systemd" ]]; then
+    backup_path "$systemd_config"
+elif [[ -e "$systemd_config" && ! -d "$systemd_config" ]]; then
+    backup_path "$systemd_config"
+fi
+mkdir -p "$systemd_config/user"
+for source in "$REPO_DIR/.config/systemd/user"/*; do
+    [[ -f "$source" ]] || continue
+    link_path "$source" "$systemd_config/user/$(basename "$source")"
 done
 
 for source in "$REPO_DIR/local/bin"/*; do
@@ -152,7 +168,7 @@ Terminal=false
 X-GNOME-Autostart-enabled=true
 EOF
 
-timer_dir="$CONFIG_DIR/systemd/user/timers.target.wants"
+timer_dir="$systemd_config/user/timers.target.wants"
 mkdir -p "$timer_dir"
 ln -sfn ../pulse-update.timer "$timer_dir/pulse-update.timer"
 
