@@ -52,12 +52,12 @@ fi
 
 cd "$REPO_DIR"
 
-if [[ -n "$(git status --porcelain)" ]]; then
-  echo "Local changes detected in $REPO_DIR; refusing automatic update."
-  exit 1
-fi
-
 if [[ "$MODE" == "update" || "$MODE" == "fix-update" ]]; then
+  if [[ -n "$(git status --porcelain)" ]]; then
+    echo "Local changes detected in $REPO_DIR; refusing automatic update."
+    exit 1
+  fi
+
   before="$(git rev-parse HEAD)"
   git fetch --quiet origin main
   local_commit="$(git rev-parse HEAD)"
@@ -76,7 +76,7 @@ if [[ "$MODE" == "update" || "$MODE" == "fix-update" ]]; then
 fi
 
 repair_links() {
-  local backup_dir="$HOME/.local/state/pulse/backups/repair-$(date +%Y%m%d-%H%M%S)"
+  local backup_dir="${XDG_STATE_HOME:-$HOME/.local/state}/pulse/backups/repair-$(date +%Y%m%d-%H%M%S)"
   mkdir -p "$backup_dir"
 
   link_one() {
@@ -118,8 +118,6 @@ repair_links() {
   fi
 }
 
-if [[ "$MODE" == "fix" || "$MODE" == "fix-update" ]]; then
-  repair_links
-fi
+repair_links
 
 echo "Pulse installation is using the repository as its source of truth."
