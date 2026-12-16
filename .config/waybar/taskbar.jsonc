@@ -25,7 +25,7 @@
   },
   "custom/media": {
     "format": "{}",
-    "exec": "playerctl metadata --format='󰎆  {{artist}} — {{title}}' 2>/dev/null || true",
+    "exec": "playerctl metadata --format='{{artist}} - {{title}}' 2>/dev/null || true",
     "interval": 2,
     "max-length": 45,
     "on-click": "playerctl play-pause",
