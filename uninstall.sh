@@ -41,6 +41,12 @@ done
 remove_repo_link "$CONFIG_DIR/systemd/user/pulse-update.service"
 remove_repo_link "$CONFIG_DIR/systemd/user/pulse-update.timer"
 
+legacy_timer_link="$REPO_DIR/.config/systemd/user/timers.target.wants/pulse-update.timer"
+if [[ -L "$legacy_timer_link" ]] && [[ "$(readlink "$legacy_timer_link")" == "../pulse-update.timer" ]]; then
+    rm -- "$legacy_timer_link"
+    rmdir "$REPO_DIR/.config/systemd/user/timers.target.wants" 2>/dev/null || true
+fi
+
 session_file="/usr/share/wayland-sessions/pulse.desktop"
 if [[ -f "$session_file" ]] && grep -q '^Exec=/usr/local/bin/pulse-session$' "$session_file" && grep -q '^Name=Pulse Ghost$' "$session_file"; then
     sudo rm -- "$session_file"
