@@ -93,10 +93,8 @@ done
 
 for source in "$REPO_DIR/local/bin"/*; do
     [[ -f "$source" ]] || continue
-    chmod +x "$source"
     link_path "$source" "$HOME/.local/bin/$(basename "$source")"
 done
-find "$REPO_DIR/.config/hypr/scripts" -maxdepth 1 -type f -exec chmod +x {} +
 
 add_path_line() {
     local file="$1"
