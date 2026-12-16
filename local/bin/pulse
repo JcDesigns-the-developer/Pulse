@@ -14,7 +14,7 @@ Usage:
   pulse update           Update Pulse from GitHub
   pulse fix              Repair the installed Pulse configuration
   pulse fix/update       Update, then repair everything Pulse manages
-  pulse repair           Diagnose and apply an exact known self-repair
+  pulse repair           Diagnose known compositor crash signatures (no automatic patching)
   pulse settings         Open Pulse settings
   pulse network          Open Wi-Fi/network control
   pulse wallpaper        Change/apply the Pulse wallpaper
