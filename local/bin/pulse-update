@@ -115,6 +115,11 @@ repair_links() {
     mkdir -p "$(dirname "$backup_dir/$systemd_config")"
     mv "$systemd_config" "$backup_dir/$systemd_config"
   fi
+  local legacy_timer_link="$REPO_DIR/.config/systemd/user/timers.target.wants/pulse-update.timer"
+  if [[ -L "$legacy_timer_link" ]] && [[ "$(readlink "$legacy_timer_link")" == "../pulse-update.timer" ]]; then
+    rm -- "$legacy_timer_link"
+    rmdir "$REPO_DIR/.config/systemd/user/timers.target.wants" 2>/dev/null || true
+  fi
   mkdir -p "$systemd_config/user"
   for source in "$REPO_DIR/.config/systemd/user"/*; do
     [[ -f "$source" ]] || continue
