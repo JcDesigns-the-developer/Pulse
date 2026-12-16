@@ -125,10 +125,18 @@ pulse version          Version
 Pulse keeps installation backups under:
 
 ```text
-~/.local/state/pulse/backups/
+${XDG_STATE_HOME:-~/.local/state}/pulse/backups/
 ```
 
 The installer only moves an existing target out of the way when it needs to create a Pulse link. It does not blindly delete unrelated configuration.
+
+To remove Pulse-managed links and session entries:
+
+```bash
+./uninstall.sh
+```
+
+The uninstaller removes only links that resolve into this checkout and Pulse-owned display-manager/session files. It leaves backups, logs, screenshots, installed packages, NetworkManager settings, and unrelated configuration untouched. Review its output before deleting the repository.
 
 ## Runtime
 
