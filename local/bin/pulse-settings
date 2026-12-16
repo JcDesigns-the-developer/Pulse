@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-CONFIG="$HOME/.config/pulse/pulse.conf"
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/pulse/pulse.conf"
 
 show() {
   clear 2>/dev/null || true
