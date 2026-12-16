@@ -36,6 +36,11 @@ for source in "$REPO_DIR/local/bin"/*; do
     remove_repo_link "$BIN_DIR/$(basename "$source")"
 done
 
+# The systemd directory is deliberately real; remove only unit-file symlinks
+# that point back into this checkout.
+remove_repo_link "$CONFIG_DIR/systemd/user/pulse-update.service"
+remove_repo_link "$CONFIG_DIR/systemd/user/pulse-update.timer"
+
 session_file="/usr/share/wayland-sessions/pulse.desktop"
 if [[ -f "$session_file" ]] && grep -q '^Exec=/usr/local/bin/pulse-session$' "$session_file" && grep -q '^Name=Pulse Ghost$' "$session_file"; then
     sudo rm -- "$session_file"
