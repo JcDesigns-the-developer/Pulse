@@ -92,11 +92,11 @@ if [[ -f "$HOME/.zshrc" || "${SHELL:-}" == */zsh ]]; then
     add_path_line "$HOME/.zshrc"
 fi
 
-wayland_sessions="$HOME/.local/share/wayland-sessions"
-mkdir -p "$wayland_sessions"
-if [[ -f "$REPO_DIR/session/pulse.desktop" ]]; then
-    cp -f "$REPO_DIR/session/pulse.desktop" "$wayland_sessions/pulse.desktop"
-fi
+# Install a discoverable system-wide Wayland session for SDDM and other display managers.
+# The launcher is a symlink so repository updates take effect immediately.
+sudo install -d /usr/local/bin /usr/share/wayland-sessions
+sudo ln -sfn "$REPO_DIR/local/bin/pulse-session" /usr/local/bin/pulse-session
+sudo install -m 644 "$REPO_DIR/session/pulse.desktop" /usr/share/wayland-sessions/pulse.desktop
 
 mkdir -p "$HOME/Pictures/Screenshots"
 
