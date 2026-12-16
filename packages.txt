@@ -29,6 +29,10 @@ fastfetch
 cava
 starship
 imagemagick
+qt5ct
+python
+pciutils
+ttf-dejavu
 papirus-icon-theme
 adwaita-cursors
 noto-fonts
