@@ -8,7 +8,8 @@ MODE="update"
 for arg in "$@"; do
   case "$arg" in
     -u|--update|-update) MODE="update" ;;
-    -f|--fix|-fix|-fix/update) MODE="fix" ;;
+    -f|--fix|-fix) MODE="fix" ;;
+    -fu|--fix/update|-fix/update) MODE="fix-update" ;;
     -h|--help|-help)
       cat <<'EOF'
 Pulse updater
@@ -16,7 +17,7 @@ Pulse updater
 Usage:
   pulse-update                 Update the Pulse checkout and verify links
   pulse-update -update         Same as the normal update
-  pulse-update -fix            Repair Pulse symlinks and managed permissions
+  pulse-update -fix            Repair Pulse symlinks and managed permissions without fetching
   pulse-update -fix/update     Update, then repair the installation
 EOF
       exit 0
@@ -49,20 +50,22 @@ if [[ -n "$(git status --porcelain)" ]]; then
   exit 1
 fi
 
-before="$(git rev-parse HEAD)"
-git fetch --quiet origin main
-local="$(git rev-parse HEAD)"
-remote="$(git rev-parse origin/main)"
+if [[ "$MODE" == "update" || "$MODE" == "fix-update" ]]; then
+  before="$(git rev-parse HEAD)"
+  git fetch --quiet origin main
+  local_commit="$(git rev-parse HEAD)"
+  remote_commit="$(git rev-parse origin/main)"
 
-if [[ "$local" != "$remote" ]]; then
-  if ! git merge-base --is-ancestor "$local" "$remote"; then
-    echo "Remote history diverged; refusing automatic update."
-    exit 1
+  if [[ "$local_commit" != "$remote_commit" ]]; then
+    if ! git merge-base --is-ancestor "$local_commit" "$remote_commit"; then
+      echo "Remote history diverged; refusing automatic update."
+      exit 1
+    fi
+    git merge --ff-only origin/main
+    echo "Repository updated $before -> $(git rev-parse HEAD)"
+  else
+    echo "Repository is already current."
   fi
-  git merge --ff-only origin/main
-  echo "Repository updated $before -> $(git rev-parse HEAD)"
-else
-  echo "Repository is already current."
 fi
 
 repair_links() {
@@ -108,7 +111,7 @@ repair_links() {
   fi
 }
 
-if [[ "$MODE" == "fix" || "$MODE" == "update" ]]; then
+if [[ "$MODE" == "fix" || "$MODE" == "fix-update" ]]; then
   repair_links
 fi
 
