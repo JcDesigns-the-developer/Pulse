@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# SDDM does not necessarily inherit the interactive shell PATH.
+export PATH="$HOME/.local/bin:$PATH"
+
 # Pulse session launcher for Hyprland 0.55+.
 # start-hyprland is the supported compositor bootstrapper.
 # If Hyprland exits during startup, Pulse collects the crash evidence and
