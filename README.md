@@ -99,7 +99,8 @@ The installer:
 - symlinks `.config/*` into `~/.config`
 - symlinks Pulse commands into `~/.local/bin`
 - makes `~/.local/bin` persistent in the normal shell startup files
-- installs the Pulse Wayland session
+- installs the Pulse Wayland session under `/usr/share/wayland-sessions` for SDDM discovery
+- installs a system launcher at `/usr/local/bin/pulse-session`
 - enables the update timer
 
 Because the installed files are symlinks, editing the repository immediately changes the active dotfiles. `git pull` updates them without a second copy step.
