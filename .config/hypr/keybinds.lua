@@ -87,3 +87,7 @@ hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), {
 hl.bind("Print", hl.dsp.exec_cmd(bin .. PULSE.screenshot), {
     description = "Take screenshot",
 })
+
+hl.bind("SUPER + CTRL + P", hl.dsp.exec_cmd(home .. "/.config/hypr/scripts/pulse-power"), {
+    description = "Open Pulse power menu",
+})
