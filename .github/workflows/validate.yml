@@ -33,8 +33,9 @@ jobs:
 
       - name: Validate command and session integration
         run: |
-          test -f local/bin/pulse-screenshot
-          test -f local/bin/pulse-session
+          test -x local/bin/pulse-screenshot
+          test -x local/bin/pulse-session
+          test -x uninstall.sh
           test -f .config/hypr/scripts/pulse-screenshot
           grep -q 'pulse-screenshot' .config/hypr/variables.lua
           grep -q '^Exec=/usr/local/bin/pulse-session$' session/pulse.desktop
@@ -52,3 +53,26 @@ jobs:
           grep -qx 'xdg-desktop-portal-hyprland' packages.txt
           grep -qx 'polkit-gnome' packages.txt
           grep -qx 'ttf-dejavu' packages.txt
+
+      - name: Test installer keeps generated systemd state outside the checkout
+        run: |
+          temp_home="$(mktemp -d)"
+          trap 'rm -rf "$temp_home"' EXIT
+          mkdir -p "$temp_home/bin"
+          for command_name in sudo pacman systemctl; do
+            printf '#!/usr/bin/env bash\nexit 0\n' > "$temp_home/bin/$command_name"
+            chmod +x "$temp_home/bin/$command_name"
+          done
+          env HOME="$temp_home" \
+            XDG_CONFIG_HOME="$temp_home/.config" \
+            XDG_STATE_HOME="$temp_home/.local/state" \
+            SHELL=/bin/bash \
+            PATH="$temp_home/bin:$PATH" \
+            bash ./install.sh
+          test -L "$temp_home/.config/hypr"
+          test -d "$temp_home/.config/systemd/user/timers.target.wants"
+          test ! -L "$temp_home/.config/systemd"
+          test -L "$temp_home/.config/systemd/user/pulse-update.service"
+          test -L "$temp_home/.config/systemd/user/pulse-update.timer"
+          test -L "$temp_home/.config/systemd/user/timers.target.wants/pulse-update.timer"
+          test -z "$(git status --porcelain)"
