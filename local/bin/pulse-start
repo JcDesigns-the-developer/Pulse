@@ -2,4 +2,4 @@
 set -euo pipefail
 
 # Pulse Start menu launcher. Waybar calls this with no arguments.
-exec rofi -show drun -theme ~/.config/rofi/config.rasi
+exec rofi -show drun -theme "${XDG_CONFIG_HOME:-$HOME/.config}/rofi/config.rasi"
