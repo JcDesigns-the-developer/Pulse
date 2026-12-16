@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-WALLPAPER_DIR="$HOME/.config/hypr/wallpapers"
+WALLPAPER_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/wallpapers"
 SOURCE="$WALLPAPER_DIR/pulse-ghost.svg"
 GENERATED="$WALLPAPER_DIR/pulse-ghost.png"
 

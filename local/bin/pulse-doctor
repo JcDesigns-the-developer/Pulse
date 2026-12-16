@@ -4,6 +4,7 @@ set -u
 ok=0
 warn=0
 fail=0
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 pass() { printf '  [OK]   %s\n' "$1"; ok=$((ok + 1)); }
 warn() { printf '  [WARN] %s\n' "$1"; warn=$((warn + 1)); }
@@ -17,7 +18,7 @@ else
   fail "~/.local/bin is not in PATH"
 fi
 
-for cmd in bash hyprland hyprctl start-hyprland waybar rofi kitty mako nmcli wl-copy; do
+for cmd in bash hyprland hyprctl start-hyprland waybar rofi kitty mako hyprlock hypridle nmcli nm-applet wl-copy grim slurp swww magick jq notify-send playerctl wpctl; do
   if command -v "$cmd" >/dev/null 2>&1; then
     pass "$cmd is installed"
   else
@@ -26,26 +27,30 @@ for cmd in bash hyprland hyprctl start-hyprland waybar rofi kitty mako nmcli wl-
 done
 
 for file in \
-  "$HOME/.config/hypr/hyprland.lua" \
-  "$HOME/.config/hypr/variables.lua" \
-  "$HOME/.config/hypr/environment.lua" \
-  "$HOME/.config/hypr/general.lua" \
-  "$HOME/.config/hypr/monitors.lua" \
-  "$HOME/.config/hypr/input.lua" \
-  "$HOME/.config/hypr/layout.lua" \
-  "$HOME/.config/hypr/decoration.lua" \
-  "$HOME/.config/hypr/animations.lua" \
-  "$HOME/.config/hypr/rules.lua" \
-  "$HOME/.config/hypr/workspaces.lua" \
-  "$HOME/.config/hypr/keybinds.lua" \
-  "$HOME/.config/hypr/startup.lua" \
-  "$HOME/.config/hypr/hypridle.conf" \
-  "$HOME/.config/hypr/hyprlock.conf" \
-  "$HOME/.config/waybar/config.jsonc" \
-  "$HOME/.config/waybar/style.css" \
-  "$HOME/.config/rofi/config.rasi" \
-  "$HOME/.config/kitty/kitty.conf" \
-  "$HOME/.config/hypr/wallpapers/pulse-ghost.svg"; do
+  "$CONFIG_DIR/hypr/hyprland.lua" \
+  "$CONFIG_DIR/hypr/variables.lua" \
+  "$CONFIG_DIR/hypr/environment.lua" \
+  "$CONFIG_DIR/hypr/general.lua" \
+  "$CONFIG_DIR/hypr/monitors.lua" \
+  "$CONFIG_DIR/hypr/input.lua" \
+  "$CONFIG_DIR/hypr/layout.lua" \
+  "$CONFIG_DIR/hypr/decoration.lua" \
+  "$CONFIG_DIR/hypr/animations.lua" \
+  "$CONFIG_DIR/hypr/rules.lua" \
+  "$CONFIG_DIR/hypr/workspaces.lua" \
+  "$CONFIG_DIR/hypr/keybinds.lua" \
+  "$CONFIG_DIR/hypr/startup.lua" \
+  "$CONFIG_DIR/hypr/hypridle.conf" \
+  "$CONFIG_DIR/hypr/hyprlock.conf" \
+  "$CONFIG_DIR/waybar/config.jsonc" \
+  "$CONFIG_DIR/waybar/style.css" \
+  "$CONFIG_DIR/rofi/config.rasi" \
+  "$CONFIG_DIR/kitty/kitty.conf" \
+  "$CONFIG_DIR/hypr/wallpapers/pulse-ghost.svg" \
+  "$CONFIG_DIR/hypr/scripts/pulse-screenshot" \
+  "$HOME/.local/bin/pulse" \
+  "$HOME/.local/bin/pulse-screenshot" \
+  "$HOME/.local/bin/pulse-self-repair"; do
   if [[ -f "$file" ]]; then
     pass "${file#$HOME/} exists"
   else
@@ -53,28 +58,40 @@ for file in \
   fi
 done
 
-if [[ -n "${XDG_RUNTIME_DIR:-}" ]]; then
-  pass "XDG_RUNTIME_DIR is set to $XDG_RUNTIME_DIR"
+if [[ -n "${XDG_RUNTIME_DIR:-}" && -d "$XDG_RUNTIME_DIR" && -w "$XDG_RUNTIME_DIR" ]]; then
+  pass "XDG_RUNTIME_DIR is valid"
 else
-  fail "XDG_RUNTIME_DIR is not set"
+  fail "XDG_RUNTIME_DIR is missing or unusable"
 fi
 
 if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
-  pass "WAYLAND_DISPLAY is set to $WAYLAND_DISPLAY"
+  pass "WAYLAND_DISPLAY is set"
 else
   warn "WAYLAND_DISPLAY is not set; doctor may be running outside the desktop session"
 fi
 
-if [[ -f "$HOME/.config/hypr/hypr-user.lua" ]]; then
+if [[ -f "$CONFIG_DIR/hypr/hypr-user.lua" ]]; then
   pass "machine-local hypr-user.lua is present"
 else
   warn "no hypr-user.lua override; Pulse defaults will be used"
 fi
 
-if [[ -f "$HOME/.config/systemd/user/pulse-update.timer" ]]; then
+if [[ -f "$CONFIG_DIR/systemd/user/pulse-update.timer" ]]; then
   pass "Pulse update timer file exists"
 else
   warn "Pulse update timer file is missing"
+fi
+
+if [[ -x /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 ]]; then
+  pass "PolicyKit authentication agent is installed"
+else
+  warn "PolicyKit authentication agent is missing"
+fi
+
+if [[ -x /usr/local/bin/pulse-session && -f /usr/share/wayland-sessions/pulse.desktop ]]; then
+  pass "Pulse display-manager session is installed"
+else
+  fail "Pulse display-manager session is missing; rerun install.sh"
 fi
 
 if [[ -L "$HOME/.local/bin/pulse" ]]; then
@@ -87,10 +104,10 @@ if command -v luac >/dev/null 2>&1; then
   lua_fail=0
   while IFS= read -r file; do
     if ! luac -p "$file" >/dev/null 2>&1; then
-      fail "Lua syntax error: ${file#$HOME/}"
+      fail "Lua syntax error: ${file#$CONFIG_DIR/}"
       lua_fail=1
     fi
-  done < <(find "$HOME/.config/hypr" -type f -name '*.lua' 2>/dev/null)
+  done < <(find -L "$CONFIG_DIR/hypr" -type f -name '*.lua' 2>/dev/null)
   (( lua_fail == 0 )) && pass "Lua syntax checks passed"
 else
   warn "luac is not installed; Lua syntax was not checked"

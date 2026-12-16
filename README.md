@@ -96,10 +96,12 @@ The installer:
 
 - installs the package list
 - backs up existing configuration
-- symlinks `.config/*` into `~/.config`
+- symlinks desktop configuration folders into `~/.config`
+- links the Pulse systemd service and timer files individually, keeping systemd's generated enablement links outside the Git checkout
 - symlinks Pulse commands into `~/.local/bin`
 - makes `~/.local/bin` persistent in the normal shell startup files
-- installs the Pulse Wayland session
+- installs the Pulse Wayland session under `/usr/share/wayland-sessions` for SDDM discovery
+- installs a system launcher at `/usr/local/bin/pulse-session`
 - enables the update timer
 
 Because the installed files are symlinks, editing the repository immediately changes the active dotfiles. `git pull` updates them without a second copy step.
@@ -114,7 +116,7 @@ pulse settings         Settings
 pulse wallpaper       Wallpaper
 pulse screenshot       Screenshot
 pulse update           Update Pulse
-pulse fix              Repair Pulse
+pulse fix              Repair Pulse-managed files without fetching
 pulse fix/update       Update + repair
 pulse doctor           Diagnostics
 pulse version          Version
@@ -125,10 +127,18 @@ pulse version          Version
 Pulse keeps installation backups under:
 
 ```text
-~/.local/state/pulse/backups/
+${XDG_STATE_HOME:-~/.local/state}/pulse/backups/
 ```
 
 The installer only moves an existing target out of the way when it needs to create a Pulse link. It does not blindly delete unrelated configuration.
+
+To remove Pulse-managed links and session entries, run:
+
+```bash
+bash ./uninstall.sh
+```
+
+The uninstaller removes only links that resolve into this checkout and Pulse-owned display-manager/session files. It leaves backups, logs, screenshots, installed packages, NetworkManager settings, and unrelated configuration untouched. Review its output before deleting the repository.
 
 ## Runtime
 

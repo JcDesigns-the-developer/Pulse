@@ -8,7 +8,8 @@ MODE="update"
 for arg in "$@"; do
   case "$arg" in
     -u|--update|-update) MODE="update" ;;
-    -f|--fix|-fix|-fix/update) MODE="fix" ;;
+    -f|--fix|-fix) MODE="fix" ;;
+    -fu|--fix/update|-fix/update) MODE="fix-update" ;;
     -h|--help|-help)
       cat <<'EOF'
 Pulse updater
@@ -16,7 +17,7 @@ Pulse updater
 Usage:
   pulse-update                 Update the Pulse checkout and verify links
   pulse-update -update         Same as the normal update
-  pulse-update -fix            Repair Pulse symlinks and managed permissions
+  pulse-update -fix            Repair Pulse symlinks and managed permissions without fetching
   pulse-update -fix/update     Update, then repair the installation
 EOF
       exit 0
@@ -34,6 +35,13 @@ exec >>"$LOG_FILE" 2>&1
 echo
 printf '[%s] Pulse %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$MODE"
 
+CONFIG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/pulse/pulse.conf"
+if [[ -f "$CONFIG_FILE" ]]; then
+  # Optional local override; this file is created and maintained by the user.
+  # shellcheck disable=SC1090
+  source "$CONFIG_FILE"
+fi
+
 SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
 REPO_DIR="${PULSE_REPO_DIR:-$(cd "$(dirname "$SCRIPT_PATH")/../.." && pwd)}"
 
@@ -44,29 +52,31 @@ fi
 
 cd "$REPO_DIR"
 
-if [[ -n "$(git status --porcelain)" ]]; then
-  echo "Local changes detected in $REPO_DIR; refusing automatic update."
-  exit 1
-fi
-
-before="$(git rev-parse HEAD)"
-git fetch --quiet origin main
-local="$(git rev-parse HEAD)"
-remote="$(git rev-parse origin/main)"
-
-if [[ "$local" != "$remote" ]]; then
-  if ! git merge-base --is-ancestor "$local" "$remote"; then
-    echo "Remote history diverged; refusing automatic update."
+if [[ "$MODE" == "update" || "$MODE" == "fix-update" ]]; then
+  if [[ -n "$(git status --porcelain)" ]]; then
+    echo "Local changes detected in $REPO_DIR; refusing automatic update."
     exit 1
   fi
-  git merge --ff-only origin/main
-  echo "Repository updated $before -> $(git rev-parse HEAD)"
-else
-  echo "Repository is already current."
+
+  before="$(git rev-parse HEAD)"
+  git fetch --quiet origin main
+  local_commit="$(git rev-parse HEAD)"
+  remote_commit="$(git rev-parse origin/main)"
+
+  if [[ "$local_commit" != "$remote_commit" ]]; then
+    if ! git merge-base --is-ancestor "$local_commit" "$remote_commit"; then
+      echo "Remote history diverged; refusing automatic update."
+      exit 1
+    fi
+    git merge --ff-only origin/main
+    echo "Repository updated $before -> $(git rev-parse HEAD)"
+  else
+    echo "Repository is already current."
+  fi
 fi
 
 repair_links() {
-  local backup_dir="$HOME/.local/state/pulse/backups/repair-$(date +%Y%m%d-%H%M%S)"
+  local backup_dir="${XDG_STATE_HOME:-$HOME/.local/state}/pulse/backups/repair-$(date +%Y%m%d-%H%M%S)"
   mkdir -p "$backup_dir"
 
   link_one() {
@@ -90,8 +100,35 @@ repair_links() {
   local config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
   for source in "$REPO_DIR/.config"/*; do
     [[ -e "$source" ]] || continue
+    [[ "$(basename "$source")" == "systemd" ]] && continue
     link_one "$source" "$config_dir/$(basename "$source")"
   done
+
+  # systemctl creates enablement links in this directory. Keep it real so
+  # timer state never becomes an untracked change inside the dotfiles repo.
+  local systemd_config="$config_dir/systemd"
+  if [[ -L "$systemd_config" ]] &&
+     [[ "$(readlink -f "$systemd_config" 2>/dev/null || true)" == "$REPO_DIR/.config/systemd" ]]; then
+    mkdir -p "$(dirname "$backup_dir/$systemd_config")"
+    mv "$systemd_config" "$backup_dir/$systemd_config"
+  elif [[ -e "$systemd_config" && ! -d "$systemd_config" ]]; then
+    mkdir -p "$(dirname "$backup_dir/$systemd_config")"
+    mv "$systemd_config" "$backup_dir/$systemd_config"
+  fi
+  local legacy_timer_link="$REPO_DIR/.config/systemd/user/timers.target.wants/pulse-update.timer"
+  if [[ -L "$legacy_timer_link" ]] && [[ "$(readlink "$legacy_timer_link")" == "../pulse-update.timer" ]]; then
+    rm -- "$legacy_timer_link"
+    rmdir "$REPO_DIR/.config/systemd/user/timers.target.wants" 2>/dev/null || true
+  fi
+  mkdir -p "$systemd_config/user"
+  for source in "$REPO_DIR/.config/systemd/user"/*; do
+    [[ -f "$source" ]] || continue
+    link_one "$source" "$systemd_config/user/$(basename "$source")"
+  done
+
+  local timer_dir="$systemd_config/user/timers.target.wants"
+  mkdir -p "$timer_dir"
+  ln -sfn ../pulse-update.timer "$timer_dir/pulse-update.timer"
 
   mkdir -p "$HOME/.local/bin"
   for source in "$REPO_DIR/local/bin"/*; do
@@ -99,7 +136,6 @@ repair_links() {
     link_one "$source" "$HOME/.local/bin/$(basename "$source")"
   done
 
-  chmod +x "$REPO_DIR/local/bin/"* "$REPO_DIR/.config/hypr/scripts/"* 2>/dev/null || true
 
   if [[ -z "$(find "$backup_dir" -mindepth 1 -print -quit 2>/dev/null)" ]]; then
     rmdir "$backup_dir" 2>/dev/null || true
@@ -108,8 +144,6 @@ repair_links() {
   fi
 }
 
-if [[ "$MODE" == "fix" || "$MODE" == "update" ]]; then
-  repair_links
-fi
+repair_links
 
 echo "Pulse installation is using the repository as its source of truth."

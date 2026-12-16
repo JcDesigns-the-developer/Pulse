@@ -2,6 +2,7 @@
 
 local mod = "SUPER"
 local home = os.getenv("HOME")
+local config = os.getenv("XDG_CONFIG_HOME") or (home .. "/.config")
 local bin = home .. "/.local/bin/"
 
 local function bind(key, dispatcher, description, flags)
@@ -86,4 +87,8 @@ hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), {
 
 hl.bind("Print", hl.dsp.exec_cmd(bin .. PULSE.screenshot), {
     description = "Take screenshot",
+})
+
+hl.bind("SUPER + CTRL + P", hl.dsp.exec_cmd(config .. "/hypr/scripts/pulse-power"), {
+    description = "Open Pulse power menu",
 })

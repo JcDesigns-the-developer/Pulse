@@ -7,6 +7,13 @@ ranger
 mako
 hyprlock
 hypridle
+xorg-xwayland
+xdg-desktop-portal
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+xdg-utils
+polkit-gnome
+lua
 swww
 pipewire
 pipewire-pulse
@@ -29,6 +36,10 @@ fastfetch
 cava
 starship
 imagemagick
+qt5ct
+python
+pciutils
+ttf-dejavu
 papirus-icon-theme
 adwaita-cursors
 noto-fonts

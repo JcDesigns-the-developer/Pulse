@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# SDDM does not necessarily inherit the interactive shell PATH.
+export PATH="$HOME/.local/bin:$PATH"
+
 # Pulse session launcher for Hyprland 0.55+.
 # start-hyprland is the supported compositor bootstrapper.
-# If Hyprland exits during startup, Pulse collects the crash evidence and
-# attempts a repair only when a known failure signature matches exactly.
+# If Hyprland exits during startup, Pulse collects crash evidence and runs
+# safe diagnostics. It never installs an unverified third-party graphics patch.
 
 export XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-wayland}"
 export XDG_CURRENT_DESKTOP="${XDG_CURRENT_DESKTOP:-Hyprland}"
@@ -64,14 +67,14 @@ while :; do
         exit "$status"
     fi
 
-    echo "Pulse: Hyprland exited with status $status; checking for an exact repair signature..." >&2
+    echo "Pulse: Hyprland exited with status $status; checking for a known crash signature..." >&2
     set +e
     pulse-self-repair
     repair_status=$?
     set -e
 
-    # pulse-self-repair uses 42 only when it actually installed a targeted
-    # repair and wants this launcher to retry Hyprland once.
+    # pulse-self-repair reserves status 42 for a future explicitly verified
+    # repair path. The current safe diagnostic helper never returns 42.
     if (( repair_status == 42 )); then
         echo "Pulse: targeted repair completed; retrying Hyprland..." >&2
         continue

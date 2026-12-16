@@ -8,7 +8,7 @@
   "modules-right": ["custom/media", "network", "pulseaudio", "battery", "clock", "tray"],
 
   "custom/start": {
-    "format": "󰣇  Start",
+    "format": "PULSE",
     "tooltip": false,
     "on-click": "~/.local/bin/pulse-start",
     "on-click-right": "~/.local/bin/pulse-menu"
@@ -16,7 +16,7 @@
   "hyprland/workspaces": {
     "format": "{icon}",
     "format-icons": {"active": "●", "default": "○"},
-    "persistent-workspaces": {"*": 5}
+    "persistent-workspaces": {"*": [1, 2, 3, 4, 5]}
   },
   "hyprland/window": {
     "format": "{title}",
@@ -25,15 +25,15 @@
   },
   "custom/media": {
     "format": "{}",
-    "exec": "playerctl metadata --format='󰎆  {{artist}} — {{title}}' 2>/dev/null || true",
+    "exec": "playerctl metadata --format='{{artist}} - {{title}}' 2>/dev/null || true",
     "interval": 2,
     "max-length": 45,
     "on-click": "playerctl play-pause",
     "on-click-right": "playerctl next"
   },
-  "network": {"format-wifi": "󰤨 {signalStrength}%", "format-ethernet": "󰈀", "format-disconnected": "󰤭"},
-  "pulseaudio": {"format": "{icon} {volume}%", "format-muted": "󰝟", "format-icons": ["󰕿", "󰖀", "󰕾"]},
-  "battery": {"format": "󰁹 {capacity}%", "format-charging": "󰂄 {capacity}%", "states": {"warning": 25, "critical": 10}},
-  "clock": {"format": "󰥔 {:%H:%M}"},
+  "network": {"format-wifi": "WIFI {signalStrength}%", "format-ethernet": "LAN", "format-disconnected": "OFFLINE"},
+  "pulseaudio": {"format": "VOL {volume}%", "format-muted": "VOL muted", "format-icons": ["VOL", "VOL", "VOL"]},
+  "battery": {"format": "BAT {capacity}%", "format-charging": "BAT+ {capacity}%", "states": {"warning": 25, "critical": 10}},
+  "clock": {"format": "{:%H:%M}"},
   "tray": {"spacing": 7}
 }

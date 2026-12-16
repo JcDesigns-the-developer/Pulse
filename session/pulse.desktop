@@ -1,8 +1,8 @@
 [Desktop Entry]
 Name=Pulse Ghost
 Comment=Pulse black and white anime ghost desktop powered by Hyprland
-Exec=pulse-session
-TryExec=pulse-session
+Exec=/usr/local/bin/pulse-session
+TryExec=/usr/local/bin/pulse-session
 Type=Application
 DesktopNames=Pulse;Hyprland
 X-GNOME-WMName=Hyprland
