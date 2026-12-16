@@ -35,6 +35,13 @@ exec >>"$LOG_FILE" 2>&1
 echo
 printf '[%s] Pulse %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$MODE"
 
+CONFIG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/pulse/pulse.conf"
+if [[ -f "$CONFIG_FILE" ]]; then
+  # Optional local override; this file is created and maintained by the user.
+  # shellcheck disable=SC1090
+  source "$CONFIG_FILE"
+fi
+
 SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
 REPO_DIR="${PULSE_REPO_DIR:-$(cd "$(dirname "$SCRIPT_PATH")/../.." && pwd)}"
 
