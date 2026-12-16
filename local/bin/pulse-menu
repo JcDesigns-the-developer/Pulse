@@ -20,7 +20,7 @@ case "$choice" in
   'Pulse Settings') "$HOME/.local/bin/pulse-settings" ;;
   'Pulse Doctor') kitty --hold "$HOME/.local/bin/pulse-doctor" ;;
   'Update Pulse') kitty --hold "$HOME/.local/bin/pulse-update" -update ;;
-  'Repair Pulse') kitty --hold "$HOME/.local/bin/pulse-update" -fix/update ;;
+  'Repair Pulse') kitty --hold "$HOME/.local/bin/pulse-update" -fix ;;
   'Change Ghost Wallpaper') "$HOME/.local/bin/pulse-wallpaper" ;;
   Lock) hyprlock ;;
   Logout) hyprctl dispatch exit ;;
