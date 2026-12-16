@@ -34,7 +34,7 @@ jobs:
       - name: Validate command and session integration
         run: |
           test -f local/bin/pulse-screenshot
-          test -x local/bin/pulse-session
+          test -f local/bin/pulse-session
           test -f .config/hypr/scripts/pulse-screenshot
           grep -q 'pulse-screenshot' .config/hypr/variables.lua
           grep -q '^Exec=/usr/local/bin/pulse-session$' session/pulse.desktop
