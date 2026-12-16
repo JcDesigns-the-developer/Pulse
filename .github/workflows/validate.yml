@@ -1,0 +1,54 @@
+name: Validate Pulse
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  syntax-and-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install validators
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y jq lua5.4
+
+      - name: Validate shell scripts
+        run: |
+          bash -n install.sh uninstall.sh
+          bash -n local/bin/*
+          bash -n .config/hypr/scripts/*
+
+      - name: Validate Hyprland Lua modules
+        run: |
+          luac -p .config/hypr/*.lua
+
+      - name: Validate Waybar JSON configuration
+        run: |
+          jq empty .config/waybar/config.jsonc
+          jq empty .config/waybar/taskbar.jsonc
+
+      - name: Validate command and session integration
+        run: |
+          test -f local/bin/pulse-screenshot
+          test -x local/bin/pulse-session
+          test -f .config/hypr/scripts/pulse-screenshot
+          grep -q 'pulse-screenshot' .config/hypr/variables.lua
+          grep -q '^Exec=/usr/local/bin/pulse-session$' session/pulse.desktop
+          grep -q '^TryExec=/usr/local/bin/pulse-session$' session/pulse.desktop
+          grep -q 'MODE="fix"' local/bin/pulse-update
+          grep -q 'MODE="fix-update"' local/bin/pulse-update
+          grep -q 'repair_links' local/bin/pulse-update
+
+      - name: Validate installer package manifest
+        run: |
+          test -s packages.txt
+          grep -qx 'hyprland' packages.txt
+          grep -qx 'waybar' packages.txt
+          grep -qx 'rofi-wayland' packages.txt
+          grep -qx 'xdg-desktop-portal-hyprland' packages.txt
+          grep -qx 'polkit-gnome' packages.txt
+          grep -qx 'ttf-dejavu' packages.txt
