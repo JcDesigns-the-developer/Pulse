@@ -96,7 +96,8 @@ The installer:
 
 - installs the package list
 - backs up existing configuration
-- symlinks `.config/*` into `~/.config`
+- symlinks desktop configuration folders into `~/.config`
+- links the Pulse systemd service and timer files individually, keeping systemd's generated enablement links outside the Git checkout
 - symlinks Pulse commands into `~/.local/bin`
 - makes `~/.local/bin` persistent in the normal shell startup files
 - installs the Pulse Wayland session under `/usr/share/wayland-sessions` for SDDM discovery
