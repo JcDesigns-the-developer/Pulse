@@ -76,3 +76,18 @@ jobs:
           test -L "$temp_home/.config/systemd/user/pulse-update.timer"
           test -L "$temp_home/.config/systemd/user/timers.target.wants/pulse-update.timer"
           test -z "$(git status --porcelain)"
+          env HOME="$temp_home" \
+            XDG_CONFIG_HOME="$temp_home/.config" \
+            XDG_STATE_HOME="$temp_home/.local/state" \
+            PATH="$temp_home/bin:$PATH" \
+            bash local/bin/pulse-update -fix
+          test -z "$(git status --porcelain)"
+          env HOME="$temp_home" \
+            XDG_CONFIG_HOME="$temp_home/.config" \
+            XDG_STATE_HOME="$temp_home/.local/state" \
+            PATH="$temp_home/bin:$PATH" \
+            bash ./uninstall.sh
+          test ! -L "$temp_home/.config/hypr"
+          test ! -L "$temp_home/.local/bin/pulse"
+          test ! -L "$temp_home/.config/systemd/user/pulse-update.timer"
+          test -z "$(git status --porcelain)"
