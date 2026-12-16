@@ -3,7 +3,7 @@ set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
-BACKUP_DIR="$HOME/.local/state/pulse/backups/$(date +%Y%m%d-%H%M%S)"
+BACKUP_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/pulse/backups/$(date +%Y%m%d-%H%M%S)"
 PULSE_VERSION="3.1.0"
 
 packages=()
@@ -45,7 +45,7 @@ fi
 
 sudo pacman -Syu --needed "${packages[@]}"
 
-mkdir -p "$BACKUP_DIR" "$HOME/.local/state/pulse" "$HOME/.local/bin"
+mkdir -p "$BACKUP_DIR" "${XDG_STATE_HOME:-$HOME/.local/state}/pulse" "$HOME/.local/bin"
 
 backup_path() {
     local target="$1"
