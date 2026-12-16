@@ -99,7 +99,7 @@ if command -v luac >/dev/null 2>&1; then
       fail "Lua syntax error: ${file#$HOME/}"
       lua_fail=1
     fi
-  done < <(find "$HOME/.config/hypr" -type f -name '*.lua' 2>/dev/null)
+  done < <(find "$CONFIG_DIR/hypr" -type f -name '*.lua' 2>/dev/null)
   (( lua_fail == 0 )) && pass "Lua syntax checks passed"
 else
   warn "luac is not installed; Lua syntax was not checked"
