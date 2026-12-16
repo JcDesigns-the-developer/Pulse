@@ -14,7 +14,7 @@ show() {
   fi
   echo
   echo "Managed config: ~/.config"
-  echo "Updater log:    ~/.local/state/pulse/update.log"
+  echo "Updater log:    ${XDG_STATE_HOME:-$HOME/.local/state}/pulse/update.log"
   echo
   echo "Commands"
   echo "  pulse doctor      Diagnose the installation"
