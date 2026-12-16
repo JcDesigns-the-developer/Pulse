@@ -100,7 +100,6 @@ The installer:
 - symlinks Pulse commands into `~/.local/bin`
 - makes `~/.local/bin` persistent in the normal shell startup files
 - installs the Pulse Wayland session under `/usr/share/wayland-sessions` for SDDM discovery
-- installs a system launcher at `/usr/local/bin/pulse-session` under `/usr/share/wayland-sessions` for SDDM discovery
 - installs a system launcher at `/usr/local/bin/pulse-session`
 - enables the update timer
 
@@ -132,12 +131,10 @@ ${XDG_STATE_HOME:-~/.local/state}/pulse/backups/
 
 The installer only moves an existing target out of the way when it needs to create a Pulse link. It does not blindly delete unrelated configuration.
 
-Run `bash ./uninstall.sh` to remove Pulse-managed links and session entries. Backups, logs, screenshots, installed packages, NetworkManager settings, and unrelated configuration are left untouched.
-
-To remove Pulse-managed links and session entries:
+To remove Pulse-managed links and session entries, run:
 
 ```bash
-./uninstall.sh
+bash ./uninstall.sh
 ```
 
 The uninstaller removes only links that resolve into this checkout and Pulse-owned display-manager/session files. It leaves backups, logs, screenshots, installed packages, NetworkManager settings, and unrelated configuration untouched. Review its output before deleting the repository.
