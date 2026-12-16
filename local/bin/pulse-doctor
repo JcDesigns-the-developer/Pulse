@@ -18,7 +18,7 @@ else
   fail "~/.local/bin is not in PATH"
 fi
 
-for cmd in bash hyprland hyprctl start-hyprland waybar rofi kitty mako nmcli wl-copy; do
+for cmd in bash hyprland hyprctl start-hyprland waybar rofi kitty mako nmcli wl-copy grim slurp swww magick jq notify-send; do
   if command -v "$cmd" >/dev/null 2>&1; then
     pass "$cmd is installed"
   else
@@ -46,9 +46,10 @@ for file in \
   "$CONFIG_DIR/waybar/style.css" \
   "$CONFIG_DIR/rofi/config.rasi" \
   "$CONFIG_DIR/kitty/kitty.conf" \
-  "$CONFIG_DIR/hypr/wallpapers/pulse-ghost.svg" \\
-  "$HOME/.local/bin/pulse-screenshot" \\
-  "$CONFIG_DIR/hypr/scripts/pulse-screenshot"; do
+  "$CONFIG_DIR/hypr/wallpapers/pulse-ghost.svg" \
+  "$CONFIG_DIR/hypr/scripts/pulse-screenshot" \
+  "$HOME/.local/bin/pulse" \
+  "$HOME/.local/bin/pulse-screenshot"; do
   if [[ -f "$file" ]]; then
     pass "${file#$HOME/} exists"
   else
@@ -56,14 +57,14 @@ for file in \
   fi
 done
 
-if [[ -n "${XDG_RUNTIME_DIR:-}" ]]; then
-  pass "XDG_RUNTIME_DIR is set to $XDG_RUNTIME_DIR"
+if [[ -n "${XDG_RUNTIME_DIR:-}" && -d "$XDG_RUNTIME_DIR" && -w "$XDG_RUNTIME_DIR" ]]; then
+  pass "XDG_RUNTIME_DIR is valid"
 else
-  fail "XDG_RUNTIME_DIR is not set"
+  fail "XDG_RUNTIME_DIR is missing or unusable"
 fi
 
 if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
-  pass "WAYLAND_DISPLAY is set to $WAYLAND_DISPLAY"
+  pass "WAYLAND_DISPLAY is set"
 else
   warn "WAYLAND_DISPLAY is not set; doctor may be running outside the desktop session"
 fi
@@ -96,10 +97,10 @@ if command -v luac >/dev/null 2>&1; then
   lua_fail=0
   while IFS= read -r file; do
     if ! luac -p "$file" >/dev/null 2>&1; then
-      fail "Lua syntax error: ${file#$HOME/}"
+      fail "Lua syntax error: ${file#$CONFIG_DIR/}"
       lua_fail=1
     fi
-  done < <(find "$CONFIG_DIR/hypr" -type f -name '*.lua' 2>/dev/null)
+  done < <(find -L "$CONFIG_DIR/hypr" -type f -name '*.lua' 2>/dev/null)
   (( lua_fail == 0 )) && pass "Lua syntax checks passed"
 else
   warn "luac is not installed; Lua syntax was not checked"
