@@ -8,12 +8,12 @@ truncation_length = 3
 
 [git_branch]
 format = ' [$branch]($style)'
-style = 'bold red'
+style = 'bold white'
 
 [git_status]
 format = ' [$all_status$ahead_behind]($style)'
-style = 'red'
+style = 'white'
 
 [character]
-success_symbol = '[❯](bold red)'
-error_symbol = '[❯](bold red)'
+success_symbol = '[❯](bold white)'
+error_symbol = '[❯](bold white)'
