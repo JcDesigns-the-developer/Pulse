@@ -136,7 +136,6 @@ repair_links() {
     link_one "$source" "$HOME/.local/bin/$(basename "$source")"
   done
 
-  chmod +x "$REPO_DIR/local/bin/"* "$REPO_DIR/.config/hypr/scripts/"* 2>/dev/null || true
 
   if [[ -z "$(find "$backup_dir" -mindepth 1 -print -quit 2>/dev/null)" ]]; then
     rmdir "$backup_dir" 2>/dev/null || true
