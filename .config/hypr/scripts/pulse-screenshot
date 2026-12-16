@@ -8,6 +8,10 @@ mode=$(printf 'Area\nFullscreen\nWindow' | rofi -dmenu -p 'Screenshot')
 case "$mode" in
   Area) grim -g "$(slurp)" "$file" ;;
   Fullscreen) grim "$file" ;;
-  Window) grim -g "$(hyprctl -j activewindow | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"' | sed 's/,/ /' | sed 's/ /,/1' | sed 's/ /,/2')" "$file" 2>/dev/null || grim "$file" ;;
+  Window)
+    geometry="$(hyprctl -j activewindow | jq -er '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')"
+    [[ -n "$geometry" ]] || { echo "No active window to capture." >&2; exit 1; }
+    grim -g "$geometry" "$file"
+    ;;
 esac
-notify-send 'Pulse-Ware' "Screenshot saved to $file"
+notify-send 'Pulse Ghost' "Screenshot saved to $file"
